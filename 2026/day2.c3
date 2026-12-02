@@ -6,32 +6,43 @@ String wp = "roygbv";
 
 macro mod(a, b) => (a % b + b) % b;
 
+fn int get_target(char ch) {
+    switch (ch) {
+        case 'r': return 0;
+        case 'o': return 1;
+        case 'y': return 2;
+        case 'g': return 3;
+        case 'b': return 4;
+        case 'v': return 5;
+    }
+    return -1;
+}
+
 fn int goto(char ch)
 {
-    int travel;
-    if (wp[offset] == ch) return 6;
-    while (wp[offset] != ch) {
-        offset++;
-        travel++;
-        if (offset == 6) offset = 0;
-    }
-    return travel;
+    int target = get_target(ch);
+    if (target < 0) return 0;
+    int dist = target - offset;
+    if (dist <= 0) dist += 6;
+    offset = target;
+    return dist;
 }
 
 fn void main()
 {
-    Clock c = clock::now();
-    defer log::info("part1 %d %s", p1, c.mark());
-    defer log::info("part2 %d %s", p2, c.mark());
     String input = (String) file::load(tmem, "input.txt")!!;
+    Clock c = clock::now();
     part1(&input);
+    NanoDuration t1 = c.mark();
     part2(&input);
+    NanoDuration t2 = c.mark();
+    log::info("part1 %d %s", p1, t1);
+    log::info("part2 %d %s", p2, t2);
 }
 
 fn void part1(String* input)
 {
     foreach(ch: input) {
-        if (!wp.contains_char(ch)) continue;
         p1 += goto(ch);
     }
 }
@@ -48,7 +59,6 @@ fn void part2(String* input)
     };
 
     foreach(ch: input) {
-        if (!wp.contains_char(ch)) continue;
         for (int dist = 6; dist >= 1; dist--) {
             int next = mod(offset + dist, 6);
             if (remaining[next] == 0) continue;
