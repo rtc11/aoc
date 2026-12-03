@@ -28,8 +28,8 @@ fn void solve(String[] input)
         }
     }
 
-    for (sz i = 0; i < candidates.len(); i++) {
-        for (sz j = 0; j < candidates.len(); j++) {
+    for (int i; i < candidates.len(); i++) {
+        for (int j; j < candidates.len(); j++) {
             if (i == j) continue;
             Pos a = candidates[i];
             Pos b = candidates[j];
