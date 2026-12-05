@@ -1,5 +1,6 @@
 import std::io;
 import std::collections::set;
+import std::collections::deque;
 import std::time::clock;
 
 int p1, p2;
@@ -25,7 +26,7 @@ fn void main()
     Clock c = clock::now();
     part1(input);
     NanoDuration t1 = c.mark();
-    part2();
+    part2(input);
     NanoDuration t2 = c.mark();
     log::info("part1 %d %s", p1, t1);
     log::info("part2 %d %s", p2, t2);
@@ -48,7 +49,26 @@ fn void part1(Button[] buttons)
     nums.@each(; int n) { p1 += n; };
 }
 
-fn void part2()
+fn void part2(Button[] buttons)
 {
-}
+    Deque{int} queue;
+    queue.tinit();
+    HashSet{int} seen;
+    seen.tinit();
+    seen.add(0);
+    queue.push(0);
 
+    while (!queue.is_empty()) {
+        int current = queue.pop_first()!!;
+        String num = string::tformat("%d", current);
+        foreach (button : buttons) {
+            String result = button(num);
+            if (result.len > 4) continue;
+            int value = result.to_int()!!;
+            if (seen.add(value)) {
+                queue.push(value);
+                p2 += value;
+            }
+        }
+    }
+}
