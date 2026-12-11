@@ -97,10 +97,18 @@ fn long Expr.eval(&self, long acc) {
     }
 }
 
-fn long run_program(String input, long acc) {
-    foreach (row : input.tsplit("\n", skip_empty: true)) {
+fn Statement[] parse_program(String input) {
+    String[] rows = input.tsplit("\n", skip_empty: true);
+    Statement[] program = mem::talloc_array(Statement, rows.len);
+    foreach (i, row : rows) {
         Parser parser = { .tokens = row.trim().tsplit(" ", skip_empty: true) };
-        Statement statement = parser.parse_statement();
+        program[i] = parser.parse_statement();
+    }
+    return program;
+}
+
+fn long program_find_id(Statement[] program, long acc) {
+    foreach (statement : program) {
         if (statement.condition == null || statement.condition.eval(acc) != 0) {
             acc = statement.value.eval(acc);
         }
@@ -108,15 +116,35 @@ fn long run_program(String input, long acc) {
     return acc;
 }
 
-fn long part1() {
-    String input = (String) file::load(tmem, "input.txt")!!;
-    return run_program(input, 2026);
+fn long program_id_bounds(Statement[] program) {
+    long sum;
+    foreach (statement : program) {
+        Expr* expression = statement.value;
+        Expr* constant = expression.left.kind == INTEGER ? expression.left : expression.right;
+        long value = constant.value;
+        sum += value < 0 ? -value : value;
+    }
+    return sum;
 }
 
-
+fn long part1() {
+    String input = (String) file::load(tmem, "input.txt")!!;
+    Statement[] program = parse_program(input);
+    return program_find_id(program, 2026);
+}
 
 fn sz part2() {
-    return 0;
+    // input.txt has 197368351470403 bounds, need a different strat
+    String input = (String) file::load(tmem, "test.txt")!!;
+    Statement[] program = parse_program(input);
+    long bounds = program_id_bounds(program);
+    io::printfn("bounds: %d", bounds);
+    sz count;
+    for(long i = -bounds; i<bounds; i++) {
+        long id = program_find_id(program, i);
+        if (id == 2026) count++;
+    }
+    return count;
 }
 
 fn void main() => @pool() {
